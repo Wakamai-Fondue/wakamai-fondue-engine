@@ -257,6 +257,20 @@ describe("CSS generation options", () => {
 			'font-feature-settings: "ss01" on, "ss02" on;'
 		);
 	});
+
+	test("combined feature with shared font-variant property", async () => {
+		const fondue = await OpenSansFont();
+		expect(fondue.combinedFeatureCSS(["onum", "tnum"])).toBe(
+			"font-variant-numeric: oldstyle-nums tabular-nums;"
+		);
+	});
+
+	test("combined feature with same font-variant value", async () => {
+		const fondue = await OpenSansFont();
+		expect(fondue.combinedFeatureCSS(["liga", "clig"])).toBe(
+			"font-variant-ligatures: common-ligatures;"
+		);
+	});
 });
 
 describe("outline format", () => {
