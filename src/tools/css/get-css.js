@@ -127,21 +127,39 @@ const getFeatureCSS = (featureTag, options = {}) => {
 	return result;
 };
 
+// Font variants that must be combined
+const multiFeatureVariants = [
+	{ tags: ["smcp", "c2sc"], variant: "font-variant-caps: all-small-caps" },
+	{ tags: ["pcap", "c2pc"], variant: "font-variant-caps: all-petite-caps" },
+];
+
 // Get CSS for features that work together
 const getCombinedFeatureCSS = (featureTags) => {
 	const variantValues = {};
 	const featureSettings = [];
+	let remainingTags = featureTags;
 
-	featureTags.forEach((featureTag) => {
+	const addVariant = (variant) => {
+		const [property, value] = variant.split(": ");
+		if (!variantValues[property]) {
+			variantValues[property] = new Set();
+		}
+		variantValues[property].add(value);
+	};
+
+	multiFeatureVariants.forEach(({ tags, variant }) => {
+		if (tags.every((tag) => remainingTags.includes(tag))) {
+			addVariant(variant);
+			remainingTags = remainingTags.filter((tag) => !tags.includes(tag));
+		}
+	});
+
+	remainingTags.forEach((featureTag) => {
 		const featureIndex = getFeatureIndex(featureTag);
 		const featureData = featureMapping.find((f) => f.tag === featureIndex);
 		const variant = featureData?.css.variant;
 		if (variant) {
-			const [property, value] = variant.split(": ");
-			if (!variantValues[property]) {
-				variantValues[property] = new Set();
-			}
-			variantValues[property].add(value);
+			addVariant(variant);
 		} else {
 			featureSettings.push(`"${featureTag}" on`);
 		}
