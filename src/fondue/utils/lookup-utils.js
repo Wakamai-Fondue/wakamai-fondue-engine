@@ -123,10 +123,8 @@ export function findCombinesWith(GSUB, feature, producedBy, charFor) {
 // ignored.
 // If only a specific rangeRecord needs to be processed, e.g.
 // for lookup type 3, you can pass the desired index.
-// Returns { characters: [...], alreadyAlternateCount: N }
 export function charactersFromGlyphs(coverage, charFor, index) {
 	let results = [];
-	let alreadyAlternateCount = 0;
 
 	if (!coverage.glyphArray) {
 		let records;
@@ -141,8 +139,6 @@ export function charactersFromGlyphs(coverage, charFor, index) {
 				const char = charFor(g);
 				if (char !== undefined) {
 					results.push(char);
-				} else {
-					alreadyAlternateCount++;
 				}
 			}
 		}
@@ -152,12 +148,10 @@ export function charactersFromGlyphs(coverage, charFor, index) {
 			const char = charFor(g);
 			if (char !== undefined) {
 				results.push(char);
-			} else {
-				alreadyAlternateCount++;
 			}
 		}
 	}
-	return { characters: results, alreadyAlternateCount };
+	return results;
 }
 
 export const createType6Summary = (feature, randomize, uniqueOnly) => {

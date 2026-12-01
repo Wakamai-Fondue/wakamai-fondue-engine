@@ -118,24 +118,21 @@ function extractFormat3Sequences(subtable, charFor, charactersFromGlyphs) {
 	if (subtable.inputGlyphCount > 0) {
 		subtable.inputCoverageOffsets.forEach((offset) => {
 			const coverage = subtable.getCoverageFromOffset(offset);
-			const result = charactersFromGlyphs(coverage, charFor);
-			inputChars = result.characters;
+			inputChars = charactersFromGlyphs(coverage, charFor);
 		});
 	}
 
 	if (subtable.backtrackGlyphCount > 0) {
 		subtable.backtrackCoverageOffsets.forEach((offset) => {
 			const coverage = subtable.getCoverageFromOffset(offset);
-			const result = charactersFromGlyphs(coverage, charFor);
-			backtrackChars = result.characters;
+			backtrackChars = charactersFromGlyphs(coverage, charFor);
 		});
 	}
 
 	if (subtable.lookaheadGlyphCount > 0) {
 		subtable.lookaheadCoverageOffsets.forEach((offset) => {
 			const coverage = subtable.getCoverageFromOffset(offset);
-			const result = charactersFromGlyphs(coverage, charFor);
-			lookaheadChars = result.characters;
+			lookaheadChars = charactersFromGlyphs(coverage, charFor);
 		});
 	}
 
