@@ -129,17 +129,27 @@ const getFeatureCSS = (featureTag, options = {}) => {
 
 // Get CSS for features that work together
 const getCombinedFeatureCSS = (featureTags) => {
-	const lines = [];
+	const variantValues = {};
 	const featureSettings = [];
 
 	featureTags.forEach((featureTag) => {
-		const variantCSS = getFeatureCSS(featureTag, { format: "variant" });
-		if (variantCSS) {
-			lines.push(variantCSS);
+		const featureIndex = getFeatureIndex(featureTag);
+		const featureData = featureMapping.find((f) => f.tag === featureIndex);
+		const variant = featureData?.css.variant;
+		if (variant) {
+			const [property, value] = variant.split(": ");
+			if (!variantValues[property]) {
+				variantValues[property] = new Set();
+			}
+			variantValues[property].add(value);
 		} else {
 			featureSettings.push(`"${featureTag}" on`);
 		}
 	});
+
+	const lines = Object.entries(variantValues).map(
+		([property, values]) => `${property}: ${[...values].join(" ")};`
+	);
 
 	if (featureSettings.length) {
 		lines.push(`font-feature-settings: ${featureSettings.join(", ")};`);
