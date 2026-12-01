@@ -826,7 +826,7 @@ const layoutFeatures = [
 		name: "Half Widths",
 		css: {
 			feature: 'font-feature-settings: "hwid"',
-			variant: "font-variant-east-asian: half-width",
+			variant: null,
 		},
 		state: "off",
 		category: "Discretionary typographic presentation",
