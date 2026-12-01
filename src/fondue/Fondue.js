@@ -924,26 +924,9 @@ export default class Fondue {
 							);
 					});
 
-					const featureGlyphs =
-						allGlyphs[script][lang][feature.featureTag];
-					const { combinesWith, tracedGlyphCount } = findCombinesWith(
-						GSUB,
-						feature,
-						producedBy,
-						charFor
-					);
-
-					featureGlyphs["combinesWith"] = combinesWith;
-
-					if (featureGlyphs["summary"]) {
-						featureGlyphs["summary"]["alreadyAlternateCount"] =
-							Math.max(
-								0,
-								featureGlyphs["summary"][
-									"alreadyAlternateCount"
-								] - tracedGlyphCount
-							);
-					}
+					allGlyphs[script][lang][feature.featureTag][
+						"combinesWith"
+					] = findCombinesWith(GSUB, feature, producedBy, charFor);
 				});
 			});
 		});
