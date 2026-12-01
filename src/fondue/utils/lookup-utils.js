@@ -164,7 +164,6 @@ export const createType6Summary = (feature, randomize, uniqueOnly) => {
 	let allInputs = [];
 	let allBacktracks = [];
 	let allLookaheads = [];
-	let alreadyAlternateCount = 0;
 
 	const shuffleArray = (array) => {
 		for (let i = array.length - 1; i > 0; i--) {
@@ -180,11 +179,6 @@ export const createType6Summary = (feature, randomize, uniqueOnly) => {
 		uniqueCombinationsSet.size >= COMBINATIONS_MAX_CAPACITY;
 
 	lookups: for (const lookup of feature["lookups"]) {
-		// Aggregate alreadyAlternateCount from all lookups
-		if (lookup.alreadyAlternateCount) {
-			alreadyAlternateCount += lookup.alreadyAlternateCount;
-		}
-
 		if (lookup.type !== 6) continue;
 
 		// Create combinations based on position
@@ -279,7 +273,6 @@ export const createType6Summary = (feature, randomize, uniqueOnly) => {
 			totalCombinations: totalCombinations,
 			isCapped: isCapped,
 			exceededMax: exceededMax,
-			alreadyAlternateCount: alreadyAlternateCount,
 		};
 	}
 
@@ -307,6 +300,5 @@ export const createType6Summary = (feature, randomize, uniqueOnly) => {
 		totalCombinations: totalCombinations,
 		isCapped: isCapped,
 		exceededMax: exceededMax,
-		alreadyAlternateCount: alreadyAlternateCount,
 	};
 };
