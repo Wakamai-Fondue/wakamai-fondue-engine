@@ -222,6 +222,69 @@ describe("CSS generation options", () => {
 		const fondue = await OpenSansFont();
 		expect(fondue.cssString).toContain("font-stretch: 100%;");
 	});
+
+	test("feature CSS for unknown feature", async () => {
+		const fondue = await OpenSansFont();
+		expect(fondue.featureCSS("roel", { format: "both" })).toBe(
+			'font-feature-settings: "roel" on;'
+		);
+	});
+
+	test("feature CSS for feature with alternates", async () => {
+		const fondue = await AthenaRubyFont();
+		expect(fondue.featureCSS("cv01", { format: "both" })).toBe(
+			'font-feature-settings: "cv01" 1; /* Use value 1 to 27 for all alternates */'
+		);
+	});
+
+	test("combined feature with font-variant", async () => {
+		const fondue = await OpenSansFont();
+		expect(fondue.combinedFeatureCSS(["sups", "zero"])).toBe(
+			"font-variant-position: super;\nfont-variant-numeric: slashed-zero;"
+		);
+	});
+
+	test("combined feature with font-variant and font-feature-settings", async () => {
+		const fondue = await OpenSansFont();
+		expect(fondue.combinedFeatureCSS(["onum", "ss01"])).toBe(
+			'font-variant-numeric: oldstyle-nums;\nfont-feature-settings: "ss01" on;'
+		);
+	});
+
+	test("combined feature with shared font-variant property", async () => {
+		const fondue = await OpenSansFont();
+		expect(fondue.combinedFeatureCSS(["onum", "tnum"])).toBe(
+			"font-variant-numeric: oldstyle-nums tabular-nums;"
+		);
+	});
+
+	test("combined feature with same font-variant value", async () => {
+		const fondue = await OpenSansFont();
+		expect(fondue.combinedFeatureCSS(["liga", "clig"])).toBe(
+			"font-variant-ligatures: common-ligatures;"
+		);
+	});
+
+	test("combined feature with all small caps", async () => {
+		const fondue = await OpenSansFont();
+		expect(fondue.combinedFeatureCSS(["c2sc", "smcp"])).toBe(
+			"font-variant-caps: all-small-caps;"
+		);
+	});
+
+	test("combined feature with all petite caps", async () => {
+		const fondue = await OpenSansFont();
+		expect(fondue.combinedFeatureCSS(["pcap", "c2pc", "ss01"])).toBe(
+			'font-variant-caps: all-petite-caps;\nfont-feature-settings: "ss01" on;'
+		);
+	});
+
+	test("combined feature with c2sc only", async () => {
+		const fondue = await OpenSansFont();
+		expect(fondue.combinedFeatureCSS(["c2sc", "onum"])).toBe(
+			'font-variant-numeric: oldstyle-nums;\nfont-feature-settings: "c2sc" on;'
+		);
+	});
 });
 
 describe("outline format", () => {

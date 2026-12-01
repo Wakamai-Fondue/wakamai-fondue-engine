@@ -457,7 +457,7 @@ const layoutFeatures = [
 		name: "Contextual Ligatures",
 		css: {
 			feature: 'font-feature-settings: "clig"',
-			variant: "font-variant-ligatures: contextual",
+			variant: "font-variant-ligatures: common-ligatures",
 		},
 		state: "on",
 		category: "Standard typographic presentation",
@@ -826,7 +826,7 @@ const layoutFeatures = [
 		name: "Half Widths",
 		css: {
 			feature: 'font-feature-settings: "hwid"',
-			variant: "font-variant-east-asian: half-width",
+			variant: null,
 		},
 		state: "off",
 		category: "Discretionary typographic presentation",
