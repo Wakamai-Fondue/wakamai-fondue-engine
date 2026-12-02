@@ -7,7 +7,6 @@ export function parseLookupType3(lookup, charFor, charactersFromGlyphs) {
 		backtrack: [],
 		lookahead: [],
 		alternateCount: [],
-		alreadyAlternateCount: 0,
 	};
 
 	lookup.subtableOffsets.forEach((_, i) => {
@@ -18,16 +17,11 @@ export function parseLookupType3(lookup, charFor, charactersFromGlyphs) {
 		// inside the same lookup (e.g. 10 alternates for "A", 5 for
 		// "B"), so we keep track of the alternateCount per glyph.
 		subtable.alternateSetOffsets.forEach((_, j) => {
-			const { characters, alreadyAlternateCount } = charactersFromGlyphs(
-				coverage,
-				charFor,
-				j
-			);
+			const characters = charactersFromGlyphs(coverage, charFor, j);
 			parsedData.input = mergeUniqueCoverage(
 				parsedData.input,
 				characters
 			);
-			parsedData.alreadyAlternateCount += alreadyAlternateCount;
 
 			const altset = subtable.getAlternateSet(j);
 			parsedData.alternateCount.push(altset.alternateGlyphIDs.length);

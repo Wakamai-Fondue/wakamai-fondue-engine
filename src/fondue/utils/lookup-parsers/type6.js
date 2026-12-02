@@ -2,23 +2,19 @@ import { mergeUniqueCoverage } from "../lookup-utils.js";
 
 function filterGlyphsToChars(glyphs, charFor) {
 	const chars = [];
-	let alreadyAlternateCount = 0;
 	for (const g of glyphs) {
 		const char = charFor(g);
 		if (char !== undefined) {
 			chars.push(char);
-		} else {
-			alreadyAlternateCount++;
 		}
 	}
-	return { chars, alreadyAlternateCount };
+	return chars;
 }
 
 function extractFormat1Sequences(subtable, charFor) {
 	let inputChars = [];
 	let backtrackChars = [];
 	let lookaheadChars = [];
-	let alreadyAlternateCount = 0;
 
 	for (
 		let setIndex = 0;
@@ -37,57 +33,41 @@ function extractFormat1Sequences(subtable, charFor) {
 				chainSubRule.inputGlyphCount > 0 &&
 				chainSubRule.inputSequence
 			) {
-				const result = filterGlyphsToChars(
+				const chars = filterGlyphsToChars(
 					chainSubRule.inputSequence,
 					charFor
 				);
-				inputChars = mergeUniqueCoverage(inputChars, result.chars);
-				alreadyAlternateCount += result.alreadyAlternateCount;
+				inputChars = mergeUniqueCoverage(inputChars, chars);
 			}
 
 			if (
 				chainSubRule.backtrackGlyphCount > 0 &&
 				chainSubRule.backtrackSequence
 			) {
-				const result = filterGlyphsToChars(
+				const chars = filterGlyphsToChars(
 					chainSubRule.backtrackSequence,
 					charFor
 				);
-				backtrackChars = mergeUniqueCoverage(
-					backtrackChars,
-					result.chars
-				);
-				alreadyAlternateCount += result.alreadyAlternateCount;
+				backtrackChars = mergeUniqueCoverage(backtrackChars, chars);
 			}
 
 			if (
 				chainSubRule.lookaheadGlyphCount > 0 &&
 				chainSubRule.lookaheadSequence
 			) {
-				const result = filterGlyphsToChars(
+				const chars = filterGlyphsToChars(
 					chainSubRule.lookaheadSequence,
 					charFor
 				);
-				lookaheadChars = mergeUniqueCoverage(
-					lookaheadChars,
-					result.chars
-				);
-				alreadyAlternateCount += result.alreadyAlternateCount;
+				lookaheadChars = mergeUniqueCoverage(lookaheadChars, chars);
 			}
 		}
 	}
 
-	return {
-		inputChars,
-		backtrackChars,
-		lookaheadChars,
-		alreadyAlternateCount,
-	};
+	return { inputChars, backtrackChars, lookaheadChars };
 }
 
 function extractFormat2Sequences(subtable, charFor) {
-	let alreadyAlternateCount = 0;
-
 	const inputClassDef = subtable.getInputClassDef();
 	const backtrackClassDef = subtable.getBacktrackClassDef();
 	const lookaheadClassDef = subtable.getLookaheadClassDef();
@@ -114,29 +94,19 @@ function extractFormat2Sequences(subtable, charFor) {
 		return glyphs;
 	}
 
-	const inputResult = filterGlyphsToChars(
-		glyphsFromClassDef(inputClassDef),
-		charFor
-	);
-	const backtrackResult = filterGlyphsToChars(
-		glyphsFromClassDef(backtrackClassDef),
-		charFor
-	);
-	const lookaheadResult = filterGlyphsToChars(
-		glyphsFromClassDef(lookaheadClassDef),
-		charFor
-	);
-
-	alreadyAlternateCount +=
-		inputResult.alreadyAlternateCount +
-		backtrackResult.alreadyAlternateCount +
-		lookaheadResult.alreadyAlternateCount;
-
 	return {
-		inputChars: inputResult.chars,
-		backtrackChars: backtrackResult.chars,
-		lookaheadChars: lookaheadResult.chars,
-		alreadyAlternateCount,
+		inputChars: filterGlyphsToChars(
+			glyphsFromClassDef(inputClassDef),
+			charFor
+		),
+		backtrackChars: filterGlyphsToChars(
+			glyphsFromClassDef(backtrackClassDef),
+			charFor
+		),
+		lookaheadChars: filterGlyphsToChars(
+			glyphsFromClassDef(lookaheadClassDef),
+			charFor
+		),
 	};
 }
 
@@ -144,41 +114,29 @@ function extractFormat3Sequences(subtable, charFor, charactersFromGlyphs) {
 	let inputChars = [];
 	let backtrackChars = [];
 	let lookaheadChars = [];
-	let alreadyAlternateCount = 0;
 
 	if (subtable.inputGlyphCount > 0) {
 		subtable.inputCoverageOffsets.forEach((offset) => {
 			const coverage = subtable.getCoverageFromOffset(offset);
-			const result = charactersFromGlyphs(coverage, charFor);
-			inputChars = result.characters;
-			alreadyAlternateCount += result.alreadyAlternateCount;
+			inputChars = charactersFromGlyphs(coverage, charFor);
 		});
 	}
 
 	if (subtable.backtrackGlyphCount > 0) {
 		subtable.backtrackCoverageOffsets.forEach((offset) => {
 			const coverage = subtable.getCoverageFromOffset(offset);
-			const result = charactersFromGlyphs(coverage, charFor);
-			backtrackChars = result.characters;
-			alreadyAlternateCount += result.alreadyAlternateCount;
+			backtrackChars = charactersFromGlyphs(coverage, charFor);
 		});
 	}
 
 	if (subtable.lookaheadGlyphCount > 0) {
 		subtable.lookaheadCoverageOffsets.forEach((offset) => {
 			const coverage = subtable.getCoverageFromOffset(offset);
-			const result = charactersFromGlyphs(coverage, charFor);
-			lookaheadChars = result.characters;
-			alreadyAlternateCount += result.alreadyAlternateCount;
+			lookaheadChars = charactersFromGlyphs(coverage, charFor);
 		});
 	}
 
-	return {
-		inputChars,
-		backtrackChars,
-		lookaheadChars,
-		alreadyAlternateCount,
-	};
+	return { inputChars, backtrackChars, lookaheadChars };
 }
 
 // When a lookup has a lookahead or backtrack with *only* glyphs (so
@@ -281,7 +239,6 @@ export function parseLookupType6(lookup, charFor, charactersFromGlyphs) {
 		backtrack: [],
 		lookahead: [],
 		alternateCount: [],
-		alreadyAlternateCount: 0,
 	};
 
 	// Note that currently if a ChainContextSubst contains multiple coverages,
@@ -300,36 +257,23 @@ export function parseLookupType6(lookup, charFor, charactersFromGlyphs) {
 			let inputChars = [];
 			let backtrackChars = [];
 			let lookaheadChars = [];
-			let alreadyAlternateCount = 0;
 
 			if (format === 1) {
 				// Format 1: nested in chainSubRules
-				({
-					inputChars,
-					backtrackChars,
-					lookaheadChars,
-					alreadyAlternateCount,
-				} = extractFormat1Sequences(subtable, charFor));
+				({ inputChars, backtrackChars, lookaheadChars } =
+					extractFormat1Sequences(subtable, charFor));
 			} else if (format === 2) {
 				// Format 2: class-based rules
-				({
-					inputChars,
-					backtrackChars,
-					lookaheadChars,
-					alreadyAlternateCount,
-				} = extractFormat2Sequences(subtable, charFor));
+				({ inputChars, backtrackChars, lookaheadChars } =
+					extractFormat2Sequences(subtable, charFor));
 			} else if (format === 3) {
 				// Format 3: direct access
-				({
-					inputChars,
-					backtrackChars,
-					lookaheadChars,
-					alreadyAlternateCount,
-				} = extractFormat3Sequences(
-					subtable,
-					charFor,
-					charactersFromGlyphs
-				));
+				({ inputChars, backtrackChars, lookaheadChars } =
+					extractFormat3Sequences(
+						subtable,
+						charFor,
+						charactersFromGlyphs
+					));
 			} else {
 				// Yeah, now what?
 				console.warn("No implementation for type 6, format", format);
@@ -339,7 +283,6 @@ export function parseLookupType6(lookup, charFor, charactersFromGlyphs) {
 
 			if (shouldIncludeSequences(sequences, subtable, format)) {
 				mergeParsedData(parsedData, sequences, i);
-				parsedData.alreadyAlternateCount += alreadyAlternateCount;
 			}
 		} catch (error) {
 			console.warn(

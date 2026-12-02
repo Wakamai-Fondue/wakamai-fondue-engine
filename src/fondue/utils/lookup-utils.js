@@ -84,12 +84,10 @@ export function createProducedByMap(GSUB, features, charFor) {
 }
 
 // Returns the characters this feature changes when combined
-// with another feature, and how many glyphs that are, e.g.
-// { combinesWith: { ss01: ["0", "1"] }, tracedGlyphCount: 2 }
+// with another feature, e.g. { ss01: ["0", "1"] }
 // The OTHER feature's lookup needs to happen first!
 export function findCombinesWith(GSUB, feature, producedBy, charFor) {
 	const combinesWith = {};
-	const tracedGlyphs = new Set();
 
 	feature.lookupListIndices.forEach((lookupIndex) => {
 		const lookup = GSUB.getLookup(lookupIndex);
@@ -108,7 +106,6 @@ export function findCombinesWith(GSUB, feature, producedBy, charFor) {
 					if (producer.feature === feature.featureTag) return;
 					if (producer.lookupIndex >= lookupIndex) return;
 
-					tracedGlyphs.add(glyph);
 					combinesWith[producer.feature] = mergeUniqueCoverage(
 						combinesWith[producer.feature],
 						[producer.char]
@@ -118,7 +115,7 @@ export function findCombinesWith(GSUB, feature, producedBy, charFor) {
 		});
 	});
 
-	return { combinesWith, tracedGlyphCount: tracedGlyphs.size };
+	return combinesWith;
 }
 
 // Returns glyphs that are mapped directly to characters for
@@ -126,10 +123,8 @@ export function findCombinesWith(GSUB, feature, producedBy, charFor) {
 // ignored.
 // If only a specific rangeRecord needs to be processed, e.g.
 // for lookup type 3, you can pass the desired index.
-// Returns { characters: [...], alreadyAlternateCount: N }
 export function charactersFromGlyphs(coverage, charFor, index) {
 	let results = [];
-	let alreadyAlternateCount = 0;
 
 	if (!coverage.glyphArray) {
 		let records;
@@ -144,8 +139,6 @@ export function charactersFromGlyphs(coverage, charFor, index) {
 				const char = charFor(g);
 				if (char !== undefined) {
 					results.push(char);
-				} else {
-					alreadyAlternateCount++;
 				}
 			}
 		}
@@ -155,19 +148,16 @@ export function charactersFromGlyphs(coverage, charFor, index) {
 			const char = charFor(g);
 			if (char !== undefined) {
 				results.push(char);
-			} else {
-				alreadyAlternateCount++;
 			}
 		}
 	}
-	return { characters: results, alreadyAlternateCount };
+	return results;
 }
 
 export const createType6Summary = (feature, randomize, uniqueOnly) => {
 	let allInputs = [];
 	let allBacktracks = [];
 	let allLookaheads = [];
-	let alreadyAlternateCount = 0;
 
 	const shuffleArray = (array) => {
 		for (let i = array.length - 1; i > 0; i--) {
@@ -183,11 +173,6 @@ export const createType6Summary = (feature, randomize, uniqueOnly) => {
 		uniqueCombinationsSet.size >= COMBINATIONS_MAX_CAPACITY;
 
 	lookups: for (const lookup of feature["lookups"]) {
-		// Aggregate alreadyAlternateCount from all lookups
-		if (lookup.alreadyAlternateCount) {
-			alreadyAlternateCount += lookup.alreadyAlternateCount;
-		}
-
 		if (lookup.type !== 6) continue;
 
 		// Create combinations based on position
@@ -282,7 +267,6 @@ export const createType6Summary = (feature, randomize, uniqueOnly) => {
 			totalCombinations: totalCombinations,
 			isCapped: isCapped,
 			exceededMax: exceededMax,
-			alreadyAlternateCount: alreadyAlternateCount,
 		};
 	}
 
@@ -310,6 +294,5 @@ export const createType6Summary = (feature, randomize, uniqueOnly) => {
 		totalCombinations: totalCombinations,
 		isCapped: isCapped,
 		exceededMax: exceededMax,
-		alreadyAlternateCount: alreadyAlternateCount,
 	};
 };
