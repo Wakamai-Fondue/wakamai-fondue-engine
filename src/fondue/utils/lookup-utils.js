@@ -37,6 +37,9 @@ export function glyphsFromCoverage(coverage) {
 }
 
 function outputGlyphsFor(subtable, inputGlyph, coverageIndex) {
+	if (subtable.type === 3) {
+		return subtable.getAlternateSet(coverageIndex).alternateGlyphIDs;
+	}
 	if (subtable.format === 1) {
 		return [(inputGlyph + subtable.deltaGlyphID) % 65536];
 	}
@@ -45,7 +48,7 @@ function outputGlyphsFor(subtable, inputGlyph, coverageIndex) {
 
 // Returns which feature turned which character into a glyph,
 // e.g. { 512: [{ feature: "ss01", char: "0", lookupIndex: 12 }] }
-// Only type 1 for now!!
+// Only type 1 and 3 for now!!
 export function createProducedByMap(GSUB, features, charFor) {
 	const producedBy = {};
 
@@ -57,7 +60,7 @@ export function createProducedByMap(GSUB, features, charFor) {
 
 			lookup.subtableOffsets.forEach((_, i) => {
 				const subtable = lookup.getSubTable(i);
-				if (subtable.type !== 1) return;
+				if (subtable.type !== 1 && subtable.type !== 3) return;
 
 				const inputGlyphs = glyphsFromCoverage(
 					subtable.getCoverageTable()
