@@ -36,6 +36,13 @@ export function glyphsFromCoverage(coverage) {
 	return glyphs;
 }
 
+function outputGlyphsFor(subtable, inputGlyph, coverageIndex) {
+	if (subtable.format === 1) {
+		return [(inputGlyph + subtable.deltaGlyphID) % 65536];
+	}
+	return [subtable.substituteGlyphIDs[coverageIndex]];
+}
+
 // Returns which feature turned which character into a glyph,
 // e.g. { 512: [{ feature: "ss01", char: "0", lookupIndex: 12 }] }
 // Only type 1 for now!!
@@ -60,20 +67,19 @@ export function createProducedByMap(GSUB, features, charFor) {
 					const char = charFor(inputGlyph);
 					if (char === undefined) return;
 
-					let outputGlyph;
-					if (subtable.format === 1) {
-						outputGlyph =
-							(inputGlyph + subtable.deltaGlyphID) % 65536;
-					} else {
-						outputGlyph =
-							subtable.substituteGlyphIDs[coverageIndex];
-					}
+					const outputGlyphs = outputGlyphsFor(
+						subtable,
+						inputGlyph,
+						coverageIndex
+					);
 
-					producedBy[outputGlyph] = producedBy[outputGlyph] || [];
-					producedBy[outputGlyph].push({
-						feature: feature.featureTag,
-						char: char,
-						lookupIndex: lookupIndex,
+					outputGlyphs.forEach((outputGlyph) => {
+						producedBy[outputGlyph] = producedBy[outputGlyph] || [];
+						producedBy[outputGlyph].push({
+							feature: feature.featureTag,
+							char: char,
+							lookupIndex: lookupIndex,
+						});
 					});
 				});
 			});
