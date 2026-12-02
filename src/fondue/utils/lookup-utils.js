@@ -103,7 +103,7 @@ export function findCombinesWith(GSUB, feature, producedBy, charFor) {
 
 		lookup.subtableOffsets.forEach((_, i) => {
 			const subtable = lookup.getSubTable(i);
-			if (subtable.type !== 1) return;
+			if (subtable.type !== 1 && subtable.type !== 3) return;
 
 			const glyphs = glyphsFromCoverage(subtable.getCoverageTable());
 
