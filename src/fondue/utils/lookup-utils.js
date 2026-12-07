@@ -36,14 +36,18 @@ export function glyphsFromCoverage(coverage) {
 	return glyphs;
 }
 
-function outputGlyphsFor(subtable, inputGlyph, coverageIndex) {
+function outputsFor(subtable, inputGlyph, coverageIndex, charFor) {
+	const char = charFor(inputGlyph);
+
 	if (subtable.type === 3) {
-		return subtable.getAlternateSet(coverageIndex).alternateGlyphIDs;
+		return subtable
+			.getAlternateSet(coverageIndex)
+			.alternateGlyphIDs.map((glyph) => ({ glyph, char }));
 	}
 	if (subtable.format === 1) {
-		return [(inputGlyph + subtable.deltaGlyphID) % 65536];
+		return [{ glyph: (inputGlyph + subtable.deltaGlyphID) % 65536, char }];
 	}
-	return [subtable.substituteGlyphIDs[coverageIndex]];
+	return [{ glyph: subtable.substituteGlyphIDs[coverageIndex], char }];
 }
 
 // Returns which feature turned which character into a glyph,
@@ -67,16 +71,16 @@ export function createProducedByMap(GSUB, features, charFor) {
 				);
 
 				inputGlyphs.forEach((inputGlyph, coverageIndex) => {
-					const char = charFor(inputGlyph);
-					if (char === undefined) return;
+					if (charFor(inputGlyph) === undefined) return;
 
-					const outputGlyphs = outputGlyphsFor(
+					const outputs = outputsFor(
 						subtable,
 						inputGlyph,
-						coverageIndex
+						coverageIndex,
+						charFor
 					);
 
-					outputGlyphs.forEach((outputGlyph) => {
+					outputs.forEach(({ glyph: outputGlyph, char }) => {
 						producedBy[outputGlyph] = producedBy[outputGlyph] || [];
 						producedBy[outputGlyph].push({
 							feature: feature.featureTag,
