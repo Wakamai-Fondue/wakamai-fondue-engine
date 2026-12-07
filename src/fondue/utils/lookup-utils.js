@@ -44,6 +44,25 @@ function outputsFor(subtable, inputGlyph, coverageIndex, charFor) {
 			.getAlternateSet(coverageIndex)
 			.alternateGlyphIDs.map((glyph) => ({ glyph, char }));
 	}
+	if (subtable.type === 4) {
+		const ligatureSet = subtable.getLigatureSet(coverageIndex);
+		const outputs = [];
+
+		ligatureSet.ligatureOffsets.forEach((_, i) => {
+			const ligature = ligatureSet.getLigature(i);
+			const chars = [inputGlyph, ...ligature.componentGlyphIDs].map(
+				charFor
+			);
+			if (chars.includes(undefined)) return;
+
+			outputs.push({
+				glyph: ligature.ligatureGlyph,
+				char: chars.join(""),
+			});
+		});
+
+		return outputs;
+	}
 	if (subtable.format === 1) {
 		return [{ glyph: (inputGlyph + subtable.deltaGlyphID) % 65536, char }];
 	}
@@ -52,7 +71,7 @@ function outputsFor(subtable, inputGlyph, coverageIndex, charFor) {
 
 // Returns which feature turned which character into a glyph,
 // e.g. { 512: [{ feature: "ss01", char: "0", lookupIndex: 12 }] }
-// Only type 1 and 3 for now!!
+// Only type 1, 3 and 4 for now!!
 export function createProducedByMap(GSUB, features, charFor) {
 	const producedBy = {};
 
@@ -64,7 +83,8 @@ export function createProducedByMap(GSUB, features, charFor) {
 
 			lookup.subtableOffsets.forEach((_, i) => {
 				const subtable = lookup.getSubTable(i);
-				if (subtable.type !== 1 && subtable.type !== 3) return;
+				// Bail if we don't support this lookup yet
+				if (![1, 3, 4].includes(subtable.type)) return;
 
 				const inputGlyphs = glyphsFromCoverage(
 					subtable.getCoverageTable()
